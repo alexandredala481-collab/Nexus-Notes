@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Notes - Bloco de Notas Quântico</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap');
+  
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --primary: #00ffe7;
+    --secondary: #ff00ff;
+    --bg-dark: #0a0a1a;
+    --bg-medium: #11112a;
+    --text-glow: 0 0 10px var(--primary);
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: var(--bg-dark);
+    color: var(--primary);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background Animation */
+  .bg-animation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: 
+      radial-gradient(circle at 20% 50%, rgba(0, 255, 231, 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(255, 0, 255, 0.05) 0%, transparent 50%),
+      radial-gradient(circle at 50% 80%, rgba(0, 255, 231, 0.03) 0%, transparent 50%);
+    animation: bgPulse 4s ease-in-out infinite;
+  }
+
+  @keyframes bgPulse {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+  }
+
+  /* Particles */
+  .particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: float 6s infinite;
+    opacity: 0;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-100px) scale(1); opacity: 0; }
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, rgba(10, 10, 26, 0.95), rgba(17, 17, 42, 0.95));
+    padding: 1.2rem;
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 900;
+    border-bottom: 2px solid var(--primary);
+    text-shadow: 0 0 20px var(--primary), 0 0 40px var(--secondary);
+    letter-spacing: 3px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 231, 0.1), transparent);
+    animation: scan 3s infinite;
+  }
+
+  @keyframes scan {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  .header-icon {
+    display: inline-block;
+    animation: spin 10s linear infinite;
+    margin-right: 10px;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Container */
+  #container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    backdrop-filter: blur(5px);
+  }
+
+  /* Sidebar */
+  #sidebar {
+    width: 280px;
+    background: rgba(17, 17, 42, 0.9);
+    padding: 1.5rem;
+    border-right: 2px solid var(--primary);
+    overflow-y: auto;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 5px 0 30px rgba(0, 255, 231, 0.1);
+  }
+
+  #sidebar:hover {
+    box-shadow: 5px 0 50px rgba(0, 255, 231, 0.2);
+  }
+
+  #sidebar input {
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 1.5rem;
+    background: rgba(15, 15, 26, 0.8);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    font-family: 'Orbitron', sans-serif;
+    transition: all 0.3s;
+    box-shadow: 0 0 15px rgba(0, 255, 231, 0.2);
+  }
+
+  #sidebar input:focus {
+    outline: none;
+    animation: glowPulse 1.5s infinite;
+    box-shadow: 0 0 30px rgba(0, 255, 231, 0.4);
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 15px rgba(0, 255, 231, 0.2); }
+    50% { box-shadow: 0 0 30px rgba(0, 255, 231, 0.6); }
+  }
+
+  #notesList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  #notesList li {
+    padding: 1rem;
+    margin-bottom: 0.8rem;
+    background: linear-gradient(135deg, rgba(17, 17, 42, 0.8), rgba(15, 15, 26, 0.8));
+    cursor: pointer;
+    border-left: 4px solid var(--primary);
+    border-radius: 4px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.5s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  #notesList li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 231, 0.1));
+    transition: 0.5s;
+  }
+
+  #notesList li:hover {
+    background: linear-gradient(135deg, rgba(34, 34, 58, 0.9), rgba(20, 20, 40, 0.9));
+    border-left: 4px solid var(--secondary);
+    transform: translateX(10px);
+    box-shadow: 0 5px 25px rgba(255, 0, 255, 0.3);
+  }
+
+  #notesList li:hover::before {
+    left: 100%;
+  }
+
+  #notesList li:active {
+    animation: clickEffect 0.3s ease;
+  }
+
+  @keyframes clickEffect {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+
+  #notesList li .note-date {
+    font-size: 0.7rem;
+    color: rgba(0, 255, 231, 0.6);
+    margin-top: 0.3rem;
+  }
+
+  /* Main Content */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #noteTitle {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    background: rgba(15, 15, 26, 0.8);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'Orbitron', sans-serif;
+    transition: all 0.3s;
+    box-shadow: 0 0 20px rgba(0, 255, 231, 0.1);
+  }
+
+  #noteTitle:focus {
+    outline: none;
+    box-shadow: 0 0 40px rgba(0, 255, 231, 0.3);
+    border-color: var(--secondary);
+  }
+
+  .editor-container {
+    flex: 1;
+    position: relative;
+    margin-bottom: 1rem;
+  }
+
+  #noteContent {
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 15, 26, 0.9);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 1.5rem;
+    resize: none;
+    font-size: 1rem;
+    font-family: 'Orbitron', sans-serif;
+    outline: none;
+    transition: all 0.3s;
+    box-shadow: inset 0 0 30px rgba(0, 255, 231, 0.05);
+    line-height: 1.6;
+  }
+
+  #noteContent:focus {
+    box-shadow: inset 0 0 50px rgba(0, 255, 231, 0.1), 0 0 40px rgba(0, 255, 231, 0.2);
+    border-color: var(--secondary);
+  }
+
+  #noteContent::placeholder {
+    color: rgba(0, 255, 231, 0.3);
+  }
+
+  /* Buttons */
+  .button-group {
+    display: flex;
+    gap: 1rem;
+  }
+
+  button {
+    padding: 0.8rem 1.5rem;
+    border: none;
+    background: linear-gradient(135deg, var(--primary), #00ccba);
+    color: var(--bg-dark);
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 25px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 255, 231, 0.3);
+    text-transform: uppercase;
+  }
+
+  button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: 0.5s;
+  }
+
+  button:hover {
+    background: linear-gradient(135deg, var(--secondary), #cc00cc);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(255, 0, 255, 0.5);
+  }
+
+  button:hover::before {
+    left: 100%;
+  }
+
+  button:active {
+    transform: translateY(-1px) scale(0.98);
+  }
+
+  .delete-btn {
+    background: linear-gradient(135deg, #ff4444, #cc0000);
+    box-shadow: 0 5px 20px rgba(255, 0, 0, 0.3);
+  }
+
+  .delete-btn:hover {
+    background: linear-gradient(135deg, #ff6666, #ff0000);
+    box-shadow: 0 8px 30px rgba(255, 0, 0, 0.5);
+  }
+
+  /* Toast Notifications */
+  .toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(17, 17, 42, 0.95);
+    color: var(--primary);
+    padding: 1rem 2rem;
+    border-radius: 10px;
+    border: 2px solid var(--primary);
+    box-shadow: 0 10px 40px rgba(0, 255, 231, 0.3);
+    z-index: 1000;
+    animation: slideInRight 0.5s ease-out, fadeOut 0.5s 2.5s ease-out forwards;
+    backdrop-filter: blur(10px);
+  }
+
+  @keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  @keyframes fadeOut {
+    to { opacity: 0; transform: translateY(-20px); }
+  }
+
+  /* Word Count */
+  .word-count {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    color: rgba(0, 255, 231, 0.6);
+    font-size: 0.8rem;
+    padding: 0.3rem 0.8rem;
+    background: rgba(15, 15, 26, 0.8);
+    border-radius: 15px;
+    border: 1px solid var(--primary);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(15, 15, 26, 0.5);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 10px;
+    box-shadow: 0 0 10px var(--primary);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    #container {
+      flex-direction: column;
+    }
+    
+    #sidebar {
+      width: 100%;
+      max-height: 200px;
+    }
+    
+    header {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-animation"></div>
+<div class="particles" id="particles"></div>
+
+<header>
+  <span class="header-icon">⚛️</span>
+  NEXUS NOTES
+  <span class="header-icon">⚛️</span>
+</header>
+
+<div id="container">
+  <div id="sidebar">
+    <input type="text" id="search" placeholder="🔍 Pesquisar notas...">
+    <ul id="notesList"></ul>
+    <button onclick="newNote()">✨ Nova Nota</button>
+  </div>
+  <div id="main">
+    <input type="text" id="noteTitle" placeholder="📝 Título da nota...">
+    <div class="editor-container">
+      <textarea id="noteContent" placeholder="Escreva sua nota quântica aqui..."></textarea>
+      <span class="word-count" id="wordCount">0 palavras</span>
+    </div>
+    <div class="button-group">
+      <button onclick="saveNote()">💾 Salvar</button>
+      <button class="delete-btn" onclick="deleteNote()">🗑️ Deletar</button>
+      <button onclick="exportNotes()">📤 Exportar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem('futuristicNotes') || '[]');
+let currentNoteIndex = null;
+
+// Create particles
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 50; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.width = particle.style.height = Math.random() * 3 + 1 + 'px';
+    particle.style.animationDuration = Math.random() * 10 + 5 + 's';
+    particle.style.animationDelay = Math.random() * 5 + 's';
+    container.appendChild(particle);
+  }
+}
+
+function showToast(message) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function renderNotes() {
+  const list = document.getElementById('notesList');
+  list.innerHTML = '';
+  notes.forEach((note, index) => {
+    const li = document.createElement('li');
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = note.title || 'Sem título';
+    
+    const dateSpan = document.createElement('div');
+    dateSpan.className = 'note-date';
+    dateSpan.textContent = note.date || '';
+    
+    li.appendChild(titleSpan);
+    li.appendChild(dateSpan);
+    li.onclick = () => loadNote(index);
+    li.style.animationDelay = index * 0.05 + 's';
+    list.appendChild(li);
+  });
+}
+
+function updateWordCount() {
+  const content = document.getElementById('noteContent').value;
+  const words = content.trim() ? content.trim().split(/\s+/).length : 0;
+  document.getElementById('wordCount').textContent = `${words} palavra${words !== 1 ? 's' : ''}`;
+}
+
+function loadNote(index) {
+  currentNoteIndex = index;
+  document.getElementById('noteTitle').value = notes[index].title;
+  document.getElementById('noteContent').value = notes[index].content;
+  updateWordCount();
+  
+  // Animation effect
+  const main = document.getElementById('main');
+  main.style.animation = 'none';
+  main.offsetHeight; // Trigger reflow
+  main.style.animation = 'fadeIn 0.5s ease-out';
+}
+
+function saveNote() {
+  const title = document.getElementById('noteTitle').value;
+  const content = document.getElementById('noteContent').value;
+  const date = new Date().toLocaleDateString('pt-BR', { 
+    day: '2-digit', 
+    month: '2-digit', 
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  
+  if (!title && !content) {
+    showToast('⚠️ Adicione um título ou conteúdo!');
+    return;
+  }
+  
+  if (currentNoteIndex === null) {
+    notes.unshift({ title, content, date });
+    currentNoteIndex = 0;
+    showToast('✨ Nova nota criada com sucesso!');
+  } else {
+    notes[currentNoteIndex] = { title, content, date };
+    showToast('✅ Nota atualizada com sucesso!');
+  }
+  
+  localStorage.setItem('futuristicNotes', JSON.stringify(notes));
+  renderNotes();
+  updateWordCount();
+}
+
+function newNote() {
+  currentNoteIndex = null;
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteContent').value = '';
+  updateWordCount();
+  
+  // Focus animation
+  const titleInput = document.getElementById('noteTitle');
+  titleInput.style.animation = 'none';
+  titleInput.offsetHeight;
+  titleInput.style.animation = 'glowPulse 1.5s infinite';
+  titleInput.focus();
+}
+
+function deleteNote() {
+  if (currentNoteIndex === null) {
+    showToast('⚠️ Selecione uma nota para deletar!');
+    return;
+  }
+  
+  if (confirm('Tem certeza que deseja deletar esta nota?')) {
+    notes.splice(currentNoteIndex, 1);
+    localStorage.setItem('futuristicNotes', JSON.stringify(notes));
+    currentNoteIndex = null;
+    document.getElementById('noteTitle').value = '';
+    document.getElementById('noteContent').value = '';
+    renderNotes();
+    updateWordCount();
+    showToast('🗑️ Nota deletada com sucesso!');
+  }
+}
+
+function exportNotes() {
+  if (notes.length === 0) {
+    showToast('⚠️ Nenhuma nota para exportar!');
+    return;
+  }
+  
+  const exportData = notes.map((note, index) => 
+    `=== Nota ${index + 1} ===\nTítulo: ${note.title || 'Sem título'}\nData: ${note.date || 'N/A'}\nConteúdo: ${note.content || 'Vazio'}\n`
+  ).join('\n');
+  
+  const blob = new Blob([exportData], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `nexus-notes-${new Date().toISOString().split('T')[0]}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 Notas exportadas com sucesso!');
+}
+
+// Event Listeners
+document.getElementById('search').addEventListener('input', (e) => {
+  const query = e.target.value.toLowerCase();
+  const list = document.getElementById('notesList');
+  list.innerHTML = '';
+  
+  const filtered = notes.filter(note => 
+    (note.title || '').toLowerCase().includes(query) || 
+    (note.content || '').toLowerCase().includes(query)
+  );
+  
+  if (filtered.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = 'Nenhuma nota encontrada';
+    li.style.opacity = '0.5';
+    li.style.cursor = 'default';
+    list.appendChild(li);
+  } else {
+    filtered.forEach((note, index) => {
+      const originalIndex = notes.indexOf(note);
+      const li = document.createElement('li');
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = note.title || 'Sem título';
+      
+      const dateSpan = document.createElement('div');
+      dateSpan.className = 'note-date';
+      dateSpan.textContent = note.date || '';
+      
+      li.appendChild(titleSpan);
+      li.appendChild(dateSpan);
+      li.onclick = () => loadNote(originalIndex);
+      list.appendChild(li);
+    });
+  }
+});
+
+document.getElementById('noteContent').addEventListener('input', updateWordCount);
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    switch(e.key) {
+      case 's':
+        e.preventDefault();
+        saveNote();
+        break;
+      case 'n':
+        e.preventDefault();
+        newNote();
+        break;
+      case 'f':
+        e.preventDefault();
+        document.getElementById('search').focus();
+        break;
+    }
+  }
+});
+
+// Initialize
+createParticles();
+renderNotes();
+</script>
+
+</body>
+</html>
